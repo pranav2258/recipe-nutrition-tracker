@@ -1,9 +1,8 @@
-import { test, expect, APIRequestContext } from "@playwright/test";
+﻿import { test, expect, request } from "@playwright/test";
 import { uniqueEmail, TEST_PASSWORD } from "../utils";
 
-/** Signs up via the API and returns a request context carrying the session cookie. */
-async function newAuthedContext(playwright: typeof import("@playwright/test").request, baseURL: string) {
-  const context = await playwright.newContext({ baseURL });
+async function newAuthedContext(baseURL: string) {
+  const context = await request.newContext({ baseURL });
   const email = uniqueEmail();
   const res = await context.post("/api/auth/signup", {
     data: { email, password: TEST_PASSWORD },
@@ -25,8 +24,8 @@ test.describe("Recipes API", () => {
     expect(res.status()).toBe(401);
   });
 
-  test("creates a recipe and persists it for retrieval", async ({ playwright, baseURL }) => {
-    const { context } = await newAuthedContext(playwright, baseURL!);
+  test("creates a recipe and persists it for retrieval", async ({ baseURL }) => {
+    const { context } = await newAuthedContext(baseURL!);
 
     const createRes = await context.post("/api/recipes", {
       data: {
@@ -41,16 +40,14 @@ test.describe("Recipes API", () => {
     const listRes = await context.get("/api/recipes");
     expect(listRes.status()).toBe(200);
     const list = await listRes.json();
-    expect(list.some((r: { id: string }) => r.id === created.id)).toBe(true);
+    const found = list.some((r: { id: string }) => r.id === created.id);
+    expect(found).toBe(true);
 
     await context.dispose();
   });
 
-  test("rejects a recipe with an invalid ingredient quantity (boundary: 0 grams)", async ({
-    playwright,
-    baseURL,
-  }) => {
-    const { context } = await newAuthedContext(playwright, baseURL!);
+  test("rejects a recipe with an invalid ingredient quantity (boundary: 0 grams)", async ({ baseURL }) => {
+    const { context } = await newAuthedContext(baseURL!);
 
     const res = await context.post("/api/recipes", {
       data: { title: "Zero Grams", ingredients: [{ name: "rice", grams: 0 }] },
@@ -60,11 +57,8 @@ test.describe("Recipes API", () => {
     await context.dispose();
   });
 
-  test("rejects a recipe with a negative ingredient quantity (boundary: -1 grams)", async ({
-    playwright,
-    baseURL,
-  }) => {
-    const { context } = await newAuthedContext(playwright, baseURL!);
+  test("rejects a recipe with a negative ingredient quantity (boundary: -1 grams)", async ({ baseURL }) => {
+    const { context } = await newAuthedContext(baseURL!);
 
     const res = await context.post("/api/recipes", {
       data: { title: "Negative Grams", ingredients: [{ name: "rice", grams: -1 }] },
@@ -74,12 +68,9 @@ test.describe("Recipes API", () => {
     await context.dispose();
   });
 
-  test("a user cannot read another user's recipe (row-level isolation)", async ({
-    playwright,
-    baseURL,
-  }) => {
-    const { context: contextA } = await newAuthedContext(playwright, baseURL!);
-    const { context: contextB } = await newAuthedContext(playwright, baseURL!);
+  test("a user cannot read another user's recipe (row-level isolation)", async ({ baseURL }) => {
+    const { context: contextA } = await newAuthedContext(baseURL!);
+    const { context: contextB } = await newAuthedContext(baseURL!);
 
     const createRes = await contextA.post("/api/recipes", {
       data: { title: "Private to A", ingredients: [{ name: "tomato", grams: 100 }] },
@@ -96,9 +87,9 @@ test.describe("Recipes API", () => {
     await contextB.dispose();
   });
 
-  test("a user cannot delete another user's recipe", async ({ playwright, baseURL }) => {
-    const { context: contextA } = await newAuthedContext(playwright, baseURL!);
-    const { context: contextB } = await newAuthedContext(playwright, baseURL!);
+  test("a user cannot delete another user's recipe", async ({ baseURL }) => {
+    const { context: contextA } = await newAuthedContext(baseURL!);
+    const { context: contextB } = await newAuthedContext(baseURL!);
 
     const createRes = await contextA.post("/api/recipes", {
       data: { title: "A's Recipe", ingredients: [{ name: "egg", grams: 100 }] },

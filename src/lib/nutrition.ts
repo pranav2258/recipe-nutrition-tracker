@@ -13,10 +13,10 @@ export interface IngredientInput {
 // Fallback nutrition table: values per 100g. Used when USDA_API_KEY is unset
 // or the API call fails, so tests and demos remain deterministic offline.
 const FALLBACK_TABLE: Record<string, NutritionInfo> = {
-  chicken breast: { calories: 165, proteinG: 31, carbsG: 0, fatG: 3.6 },
-  rice: { calories: 130, proteinG: 2.7, carbsG: 28, fatG: 0.3 },
-  broccoli: { calories: 34, proteinG: 2.8, carbsG: 7, fatG: 0.4 },
-  olive oil: { calories: 884, proteinG: 0, carbsG: 0, fatG: 100 },
+  "chicken breast": { calories: 165, proteinG: 31, carbsG: 0, fatG: 3.6 },
+rice: { calories: 130, proteinG: 2.7, carbsG: 28, fatG: 0.3 },
+broccoli: { calories: 34, proteinG: 2.8, carbsG: 7, fatG: 0.4 },
+"olive oil": { calories: 884, proteinG: 0, carbsG: 0, fatG: 100 },
   egg: { calories: 155, proteinG: 13, carbsG: 1.1, fatG: 11 },
   spinach: { calories: 23, proteinG: 2.9, carbsG: 3.6, fatG: 0.4 },
   salmon: { calories: 208, proteinG: 20, carbsG: 0, fatG: 13 },

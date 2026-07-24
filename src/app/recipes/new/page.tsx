@@ -57,6 +57,7 @@ export default function NewRecipePage() {
     setLoading(true);
     const res = await fetch("/api/recipes", {
       method: "POST",
+credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title: title.trim(), ingredients: cleaned }),
     });

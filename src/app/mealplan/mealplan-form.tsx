@@ -22,6 +22,7 @@ export default function MealPlanForm({ recipes, days }: { recipes: Recipe[]; day
 
     const res = await fetch("/api/mealplan", {
       method: "POST",
+credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ day, recipeId }),
     });

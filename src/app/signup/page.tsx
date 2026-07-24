@@ -22,6 +22,7 @@ export default function SignupPage() {
     setLoading(true);
     const res = await fetch("/api/auth/signup", {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
