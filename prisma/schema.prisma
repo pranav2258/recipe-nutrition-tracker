@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  recipes      Recipe[]
+  mealPlan     MealPlanEntry[]
+}
+
+model Recipe {
+  id          String       @id @default(cuid())
+  title       String
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients Ingredient[]
+  calories    Float        @default(0)
+  proteinG    Float        @default(0)
+  carbsG      Float        @default(0)
+  fatG        Float        @default(0)
+  createdAt   DateTime     @default(now())
+  mealPlan    MealPlanEntry[]
+}
+
+model Ingredient {
+  id       String @id @default(cuid())
+  name     String
+  grams    Float
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model MealPlanEntry {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipeId String
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  day      String
+  createdAt DateTime @default(now())
+}
